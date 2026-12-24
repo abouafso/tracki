@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+:root {
+  --color-tracki-black: #0a0a0a;
+  --color-tracki-red: #ff0000;
+  --color-tracki-white: #ffffff;
+}
+
+body {
+  background: var(--color-tracki-black);
+  color: var(--color-tracki-white);
+  font-family: Arial, Helvetica, sans-serif;
+}
