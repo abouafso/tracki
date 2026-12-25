@@ -6,6 +6,11 @@
   --color-tracki-white: #ffffff;
 }
 
+html,
+body {
+  touch-action: pan-x pan-y;
+}
+
 body {
   background: var(--color-tracki-black);
   color: var(--color-tracki-white);
