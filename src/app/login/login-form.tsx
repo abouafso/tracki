@@ -1,11 +1,15 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./login.module.css";
 
 type FieldErrors = { email?: string; password?: string };
+
+const subscribeToHydration = () => () => {};
+const isHydrated = () => true;
+const isServerRendering = () => false;
 
 export function LoginForm() {
   const router = useRouter();
@@ -15,7 +19,46 @@ export function LoginForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [authError, setAuthError] = useState("");
   const [loading, setLoading] = useState(false);
+  const ready = useSyncExternalStore(subscribeToHydration, isHydrated, isServerRendering);
   const submitting = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const form = formRef.current;
+    const page = form?.closest("main");
+    const viewport = window.visualViewport;
+    if (!form || !page || !viewport) return;
+
+    const updateViewport = () => {
+      const fieldFocused = document.activeElement instanceof HTMLInputElement && form.contains(document.activeElement);
+      const availableHeight = Math.round(viewport.height);
+      const keyboardOpen = fieldFocused && window.innerHeight - availableHeight > 100;
+
+      if (keyboardOpen) {
+        page.style.setProperty("--login-visible-height", `${availableHeight}px`);
+        page.dataset.keyboard = availableHeight <= 390 ? "compact" : "open";
+        page.toggleAttribute("data-keyboard-tiny", availableHeight <= 300);
+      } else {
+        page.style.removeProperty("--login-visible-height");
+        delete page.dataset.keyboard;
+        page.removeAttribute("data-keyboard-tiny");
+      }
+    };
+    const onFocusChange = () => requestAnimationFrame(updateViewport);
+
+    viewport.addEventListener("resize", updateViewport);
+    form.addEventListener("focusin", onFocusChange);
+    form.addEventListener("focusout", onFocusChange);
+    updateViewport();
+    return () => {
+      viewport.removeEventListener("resize", updateViewport);
+      form.removeEventListener("focusin", onFocusChange);
+      form.removeEventListener("focusout", onFocusChange);
+      page.style.removeProperty("--login-visible-height");
+      delete page.dataset.keyboard;
+      page.removeAttribute("data-keyboard-tiny");
+    };
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,7 +100,7 @@ export function LoginForm() {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} className={styles.form} method="post" onSubmit={handleSubmit} noValidate>
       <div className={styles.field}>
         <label htmlFor="email">Email</label>
         <div className={`${styles.inputWrap} ${errors.email ? styles.inputError : ""}`}>
@@ -86,12 +129,14 @@ export function LoginForm() {
       </div>
 
       <div className={styles.forgotRow}>
-        <button type="button" className={styles.forgot} disabled title="Password recovery is not available yet">Forgot password?</button>
+        {authError ? (
+          <p className={styles.authError} role="alert">{authError}</p>
+        ) : (
+          <button type="button" className={styles.forgot} disabled title="Password recovery is not available yet">Forgot password?</button>
+        )}
       </div>
 
-      {authError && <p className={styles.authError} role="alert">{authError}</p>}
-
-      <button type="submit" className={styles.submit} disabled={loading}>
+      <button type="submit" className={styles.submit} disabled={!ready || loading}>
         <span>{loading ? "Logging in…" : "Log in"}</span>
         {!loading && <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h17M14 5l7 7-7 7" /></svg>}
       </button>
