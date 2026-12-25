@@ -38,6 +38,7 @@ npm start
 
 - `src/lib/supabase/client.ts` et `server.ts` créent les clients navigateur et serveur ; le client serveur est propre à chaque requête.
 - `src/proxy.ts` rafraîchit les sessions et transmet les cookies et les en-têtes de cache. Les futures routes protégées doivent vérifier l'identité côté serveur avec `getClaims()` ou `getUser()` et appliquer elles-mêmes l'autorisation ; le proxy ne constitue pas une barrière de sécurité suffisante.
+- `/` redirige vers `/login` sans session valide et vers `/home` avec une session authentifiée. `/home` effectue sa propre vérification côté serveur ; son contenu reste provisoire.
 - `src/app/auth/callback/route.ts` échange le code PKCE contre une session pour les futurs parcours d'authentification. Aucun écran de connexion n'est fourni.
 - `src/types/database.ts` est généré depuis le schéma `public`.
 - `public.users` contient les informations de l'application et est lié à `auth.users`, qui reste géré par Supabase Auth. Une ligne est créée automatiquement à l'inscription et protégée par RLS : lecture et modification de ses seules données. Les colonnes d'identité et d'horodatage ne sont pas modifiables par les clients.

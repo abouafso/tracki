@@ -44,7 +44,7 @@ export function LoginForm() {
         return;
       }
       signedIn = true;
-      router.replace("/");
+      router.replace("/home");
       router.refresh();
     } catch {
       setAuthError("Unable to connect. Check your internet and try again.");

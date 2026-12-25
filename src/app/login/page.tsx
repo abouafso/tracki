@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import localFont from "next/font/local";
+import { redirect } from "next/navigation";
+import { hasAuthenticatedUser } from "@/lib/supabase/auth";
 import { LoginForm } from "./login-form";
 import styles from "./login.module.css";
 
@@ -16,7 +18,9 @@ export const metadata: Metadata = {
   title: "Log in | Tracki",
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  if (await hasAuthenticatedUser()) redirect("/home");
+
   return (
     <main className={styles.page} lang="en">
       <div className={styles.canvas}>
