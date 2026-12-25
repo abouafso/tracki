@@ -14,7 +14,7 @@ export type Database = {
   }
   public: {
     Tables: {
-      profiles: {
+      users: {
         Row: {
           avatar_url: string | null
           created_at: string
