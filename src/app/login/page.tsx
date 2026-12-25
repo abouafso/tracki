@@ -6,10 +6,9 @@ import { hasAuthenticatedUser } from "@/lib/supabase/auth";
 import { LoginForm } from "./login-form";
 import styles from "./login.module.css";
 
-const headlineFont = localFont({
-  src: "../../styles/fonts/NotoSansDisplay-CondensedBlackItalic-latin.woff2",
-  weight: "900",
-  style: "italic",
+const geist = localFont({
+  src: "../../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2",
+  weight: "100 900",
   display: "block",
   preload: true,
 });
@@ -22,7 +21,7 @@ export default async function LoginPage() {
   if (await hasAuthenticatedUser()) redirect("/home");
 
   return (
-    <main className={styles.page} lang="en">
+    <main className={`${geist.className} ${styles.page}`} lang="en">
       <div className={styles.canvas}>
         <div className={styles.backgroundArt} aria-hidden="true">
           <svg className={styles.outline} viewBox="0 0 260 365" fill="none">
@@ -41,14 +40,15 @@ export default async function LoginPage() {
         <div className={styles.content}>
           <div className={styles.brand} role="img" aria-label="Tracki">
             <Image src="/brand/symbol-hex.png" alt="" width={343} height={378} className={styles.brandSymbol} priority />
-            <Image src="/brand/wordmark-dark.png" alt="" width={711} height={165} className={styles.wordmark} priority />
+            <Image src="/brand/wordmark-light.png" alt="" width={711} height={165} className={`${styles.wordmark} ${styles.wordmarkLight}`} priority />
+            <Image src="/brand/wordmark-dark.png" alt="" width={711} height={165} className={`${styles.wordmark} ${styles.wordmarkDark}`} priority />
           </div>
 
           <div className={styles.hero}>
-            <h1 className={`${headlineFont.className} ${styles.headline}`}>
-              <span>Track</span>
-              <span>Train</span>
-              <span>Progress</span>
+            <h1 className={styles.headline}>
+              <span className={styles.srOnly}>Track. Train. Progress.</span>
+              <Image src="/brand/slogan-light.png" alt="" width={1774} height={887} className={`${styles.sloganImage} ${styles.sloganLight}`} priority />
+              <Image src="/brand/slogan-dark.png" alt="" width={1834} height={858} className={`${styles.sloganImage} ${styles.sloganDark}`} priority />
             </h1>
             <span className={styles.slash} aria-hidden="true" />
           </div>
