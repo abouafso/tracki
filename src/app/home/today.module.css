@@ -1,4 +1,4 @@
-.page { --today-bg: #f7f7f7; --today-text: #0a0a0a; --today-muted: #67676b; --today-card: #ededed; --today-border: #d2d2d2; --today-track: #dedede; min-height: 100dvh; background: var(--today-bg); color: var(--today-text); }
+.page { --today-bg: #f7f7f7; --today-text: #0a0a0a; --today-muted: #67676b; --today-card: #ededed; --today-border: #d2d2d2; --today-track: #dedede; min-height: 100dvh; overflow-x: clip; background: var(--today-bg); color: var(--today-text); }
 @media (prefers-color-scheme: dark) { .page { --today-bg: #0a0a0a; --today-text: #fff; --today-muted: #aaa9ae; --today-card: #111; --today-border: #292929; --today-track: #303030; } }
 .canvas { max-width: 480px; margin: 0 auto; padding: max(32px, calc(env(safe-area-inset-top) + 26px)) 20px calc(112px + env(safe-area-inset-bottom)); }
 .header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
@@ -10,6 +10,8 @@
 .logout { position: relative; }
 .logoutButton { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--today-text); cursor: pointer; }
 .logoutButton:disabled { opacity: .55; cursor: wait; }
+.motionMark { display: flex; align-items: center; justify-content: center; gap: 3px; width: 23px; height: 23px; }
+.motionMark i { width: 4px; height: 16px; background: #f00; transform: skewX(-20deg); }
 .logoutButton:focus-visible { outline: 2px solid #f00; outline-offset: 2px; border-radius: 4px; }
 .logoutError { position: absolute; z-index: 4; top: 100%; right: 0; width: 205px; margin: 4px 0 0; padding: 10px; border: 1px solid var(--today-border); border-radius: 8px; background: var(--today-card); color: var(--today-text); font-size: 13px; line-height: 1.3; }
 .iconButton, .avatar { display: grid; place-items: center; width: 44px; height: 44px; color: var(--today-text); }
@@ -70,3 +72,11 @@
 @media (prefers-color-scheme: dark) { .loading { background: #0a0a0a; color: #fff; } }
 
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .canvas { animation: todayEnter 240ms cubic-bezier(.16, 1, .3, 1) backwards; }
+  .motionMark i { animation: markPulse .65s ease-in-out infinite alternate; }
+  .motionMark i:nth-child(2) { animation-delay: .1s; }
+  .motionMark i:nth-child(3) { animation-delay: .2s; }
+}
+@keyframes todayEnter { from { transform: translateX(12px); clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); } to { transform: translateX(0); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
+@keyframes markPulse { from { transform: skewX(-20deg) scaleY(.45); } to { transform: skewX(-20deg) scaleY(1); } }

@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { TrackiIcon } from "@/components/ui/TrackiIcon";
 import { createClient } from "@/lib/supabase/client";
+import { animateAuthExit } from "@/lib/auth-transition";
 import styles from "./today.module.css";
 
 export function LogoutButton() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const submitting = useRef(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   async function signOut() {
     if (submitting.current) return;
@@ -18,6 +20,7 @@ export function LogoutButton() {
     try {
       const { error: signOutError } = await createClient().auth.signOut({ scope: "local" });
       if (signOutError) throw signOutError;
+      await animateAuthExit(buttonRef.current?.closest("main") ?? null, "back");
       window.location.replace("/login");
     } catch {
       setError("Could not log out. Please try again.");
@@ -27,7 +30,8 @@ export function LogoutButton() {
   }
 
   return <div className={styles.logout}>
-    <button className={styles.logoutButton} type="button" onClick={signOut} disabled={loading} aria-label={loading ? "Logging out" : "Log out"} title="Log out"><TrackiIcon name="logout" /></button>
+    <button ref={buttonRef} className={styles.logoutButton} type="button" onClick={signOut} disabled={loading} aria-label={loading ? "Logging out" : "Log out"} title="Log out">{loading ? <span className={styles.motionMark} aria-hidden="true"><i /><i /><i /></span> : <TrackiIcon name="logout" />}</button>
+    <span className={styles.srOnly} aria-live="polite">{loading ? "Logging out…" : ""}</span>
     {error && <p className={styles.logoutError} role="alert">{error}</p>}
   </div>;
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { animateAuthExit } from "@/lib/auth-transition";
 import { LogIn } from "lucide-react";
 import styles from "./login.module.css";
 
@@ -88,6 +89,7 @@ export function LoginForm() {
         return;
       }
       signedIn = true;
+      await animateAuthExit(formRef.current?.closest("main") ?? null, "forward");
       router.replace("/home");
       router.refresh();
     } catch {
@@ -101,7 +103,7 @@ export function LoginForm() {
   }
 
   return (
-    <form ref={formRef} className={styles.form} method="post" onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} className={styles.form} method="post" onSubmit={handleSubmit} aria-busy={loading} noValidate>
       <h2 className={styles.formTitle}>Log in</h2>
       <div className={styles.field}>
         <label htmlFor="email">Email</label>
@@ -139,8 +141,8 @@ export function LoginForm() {
       </div>
 
       <button type="submit" className={styles.submit} disabled={!ready || loading}>
-        <LogIn size={23} strokeWidth={2.25} aria-hidden="true" />
-        <span>{loading ? "Logging in…" : "Log in"}</span>
+        {loading ? <span className={styles.motionMark} aria-hidden="true"><i /><i /><i /></span> : <LogIn size={23} strokeWidth={2.25} aria-hidden="true" />}
+        <span aria-live="polite">{loading ? "Logging in…" : "Log in"}</span>
       </button>
 
       <p className={styles.signup}>New to Tracki? <button type="button" className={styles.createAccount} disabled title="Account creation is not available yet">Create account</button></p>
