@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "predev": "node scripts/prepare-clash-font.mjs",
+    "prebuild": "node scripts/prepare-clash-font.mjs"
   },
   "engines": {
     "node": "^22.13.0 || >=24.0.0"

@@ -38,7 +38,7 @@ npm start
 
 - `src/lib/supabase/client.ts` et `server.ts` créent les clients navigateur et serveur ; le client serveur est propre à chaque requête.
 - `src/proxy.ts` rafraîchit les sessions et transmet les cookies et les en-têtes de cache. Les futures routes protégées doivent vérifier l'identité côté serveur avec `getClaims()` ou `getUser()` et appliquer elles-mêmes l'autorisation ; le proxy ne constitue pas une barrière de sécurité suffisante.
-- `/` redirige vers `/login` sans session valide et vers `/home` avec une session authentifiée. `/home` effectue sa propre vérification côté serveur ; son contenu reste provisoire.
+- `/` redirige vers `/login` sans session valide et vers `/home` avec une session authentifiée. `/home` effectue sa propre vérification côté serveur et affiche la page Today.
 - `src/app/auth/callback/route.ts` échange le code PKCE contre une session pour les futurs parcours d'authentification. Aucun écran de connexion n'est fourni.
 - `src/types/database.ts` est généré depuis le schéma `public`.
 - `public.users` contient les informations de l'application et est lié à `auth.users`, qui reste géré par Supabase Auth. Une ligne est créée automatiquement à l'inscription et protégée par RLS : lecture et modification de ses seules données. Les colonnes d'identité et d'horodatage ne sont pas modifiables par les clients.
@@ -63,3 +63,7 @@ Vérifier la sortie de chaque commande et les droits nécessaires dans la [docum
 Avant le déploiement, configurer les deux variables publiques dans les environnements Vercel concernés. Dans Supabase Auth, définir la Site URL de production et autoriser explicitement les URLs de retour locales et de production, notamment `/auth/callback`. L'accès Vercel et ces réglages doivent être vérifiés avant de déployer cette intégration. Google et Apple ne sont pas activés par ce projet ; leurs identifiants et leur configuration seront nécessaires plus tard.
 
 L'alias `@/*` pointe vers `src/*`. Les assets et icônes existants restent inchangés.
+
+### Police de la page Today
+
+Clash Grotesk est téléchargée depuis Fontshare à la première exécution de `npm run dev` ou `npm run build`, puis servie localement par Next.js. `curl` et un accès réseau à Fontshare sont nécessaires lors du premier lancement. Le fichier de police n'est pas inclus dans le dépôt, conformément à la licence jointe dans `src/styles/fonts/CLASH-LICENSE.txt`.

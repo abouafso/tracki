@@ -1,13 +1,17 @@
 import { redirect } from "next/navigation";
-import { hasAuthenticatedUser } from "@/lib/supabase/auth";
+import { createClient } from "@/lib/supabase/server";
+import { TodayView } from "./today-view";
 
 export default async function HomePage() {
-  if (!(await hasAuthenticatedUser())) redirect("/login");
+  const supabase = await createClient();
+  const { data: auth, error: authError } = await supabase.auth.getClaims();
+  if (authError || !auth?.claims?.sub || auth.claims.is_anonymous === true) redirect("/login");
 
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-2 px-6 text-center">
-      <h1 className="text-3xl font-semibold">Tracki</h1>
-      <p>Projet en préparation.</p>
-    </main>
-  );
+  const { data: profile, error } = await supabase
+    .from("users")
+    .select("display_name, avatar_url")
+    .eq("id", auth.claims.sub)
+    .maybeSingle();
+
+  return <TodayView profile={profile} profileError={Boolean(error)} />;
 }

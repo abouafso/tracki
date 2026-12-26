@@ -11,3 +11,5 @@ next-env.d.ts
 /supabase/.temp/
 *.log
 .DS_Store
+
+/src/styles/fonts/tracki-local/
