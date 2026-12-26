@@ -2,7 +2,35 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TrackiIcon } from "@/components/ui/TrackiIcon";
+import { createClient } from "@/lib/supabase/client";
 import styles from "./today.module.css";
+
+export function LogoutButton() {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const submitting = useRef(false);
+
+  async function signOut() {
+    if (submitting.current) return;
+    submitting.current = true;
+    setLoading(true);
+    setError("");
+    try {
+      const { error: signOutError } = await createClient().auth.signOut({ scope: "local" });
+      if (signOutError) throw signOutError;
+      window.location.replace("/login");
+    } catch {
+      setError("Could not log out. Please try again.");
+      submitting.current = false;
+      setLoading(false);
+    }
+  }
+
+  return <div className={styles.logout}>
+    <button className={styles.logoutButton} type="button" onClick={signOut} disabled={loading} aria-label={loading ? "Logging out" : "Log out"} title="Log out"><TrackiIcon name="logout" /></button>
+    {error && <p className={styles.logoutError} role="alert">{error}</p>}
+  </div>;
+}
 
 export function TodayDate() {
   const [date, setDate] = useState("");
