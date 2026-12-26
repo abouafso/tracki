@@ -29,34 +29,49 @@ export function LoginForm() {
     const form = formRef.current;
     const page = form?.closest("main");
     const viewport = window.visualViewport;
-    if (!form || !page || !viewport) return;
+    if (!form || !page) return;
+    let focusFrame = 0;
 
     const updateViewport = () => {
       const fieldFocused = document.activeElement instanceof HTMLInputElement && form.contains(document.activeElement);
-      const availableHeight = Math.round(viewport.height);
-      const keyboardOpen = fieldFocused && window.innerHeight - availableHeight > 100;
+      const availableHeight = Math.round(viewport?.height ?? window.innerHeight);
 
-      if (keyboardOpen) {
+      if (fieldFocused) {
         page.style.setProperty("--login-visible-height", `${availableHeight}px`);
+        page.style.setProperty("--login-viewport-top", `${Math.max(0, viewport?.offsetTop ?? 0)}px`);
         page.dataset.keyboard = availableHeight <= 390 ? "compact" : "open";
         page.toggleAttribute("data-keyboard-tiny", availableHeight <= 300);
       } else {
         page.style.removeProperty("--login-visible-height");
+        page.style.removeProperty("--login-viewport-top");
         delete page.dataset.keyboard;
         page.removeAttribute("data-keyboard-tiny");
       }
     };
-    const onFocusChange = () => requestAnimationFrame(updateViewport);
+    const onFocusIn = () => {
+      cancelAnimationFrame(focusFrame);
+      updateViewport();
+    };
+    const onFocusOut = () => {
+      cancelAnimationFrame(focusFrame);
+      focusFrame = requestAnimationFrame(updateViewport);
+    };
 
-    viewport.addEventListener("resize", updateViewport);
-    form.addEventListener("focusin", onFocusChange);
-    form.addEventListener("focusout", onFocusChange);
+    viewport?.addEventListener("resize", updateViewport);
+    viewport?.addEventListener("scroll", updateViewport);
+    window.addEventListener("resize", updateViewport);
+    form.addEventListener("focusin", onFocusIn);
+    form.addEventListener("focusout", onFocusOut);
     updateViewport();
     return () => {
-      viewport.removeEventListener("resize", updateViewport);
-      form.removeEventListener("focusin", onFocusChange);
-      form.removeEventListener("focusout", onFocusChange);
+      cancelAnimationFrame(focusFrame);
+      viewport?.removeEventListener("resize", updateViewport);
+      viewport?.removeEventListener("scroll", updateViewport);
+      window.removeEventListener("resize", updateViewport);
+      form.removeEventListener("focusin", onFocusIn);
+      form.removeEventListener("focusout", onFocusOut);
       page.style.removeProperty("--login-visible-height");
+      page.style.removeProperty("--login-viewport-top");
       delete page.dataset.keyboard;
       page.removeAttribute("data-keyboard-tiny");
     };
