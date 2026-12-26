@@ -47,6 +47,7 @@
 .motionMark i { width: 4px; height: 16px; background: #f00; transform: skewX(-20deg); }
 @media (prefers-reduced-motion: no-preference) {
   .canvas { animation: loginEnter 240ms cubic-bezier(.16, 1, .3, 1) backwards; }
+  .backgroundArt, .cornerArt { transition: opacity 180ms ease-out; }
   .motionMark i { animation: markPulse .65s ease-in-out infinite alternate; }
   .motionMark i:nth-child(2) { animation-delay: .1s; }
   .motionMark i:nth-child(3) { animation-delay: .2s; }
@@ -96,7 +97,8 @@
 .page[data-keyboard] .content { padding-top: max(10px, env(safe-area-inset-top)); }
 .page[data-keyboard] .brandSymbol { width: 43px; }
 .page[data-keyboard] .wordmark { width: 100px; }
-.page[data-keyboard] .hero, .page[data-keyboard] .backgroundArt, .page[data-keyboard] .cornerArt { display: none; }
+.page[data-keyboard] .hero { display: none; }
+.page[data-keyboard] .backgroundArt, .page[data-keyboard] .cornerArt { opacity: 0; }
 .page[data-keyboard] .form { margin-top: 12px; }
 .page[data-keyboard] .formTitle { margin-bottom: 10px; font-size: 24px; }
 .page[data-keyboard] .field + .field { margin-top: 10px; }

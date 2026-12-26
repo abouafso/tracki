@@ -28,13 +28,16 @@ export function LoginForm() {
   useEffect(() => {
     const form = formRef.current;
     const page = form?.closest("main");
+    const content = form?.parentElement;
     const viewport = window.visualViewport;
     if (!form || !page) return;
     let focusFrame = 0;
+    let layoutAnimation: Animation | undefined;
 
     const updateViewport = () => {
       const fieldFocused = document.activeElement instanceof HTMLInputElement && form.contains(document.activeElement);
       const availableHeight = Math.round(viewport?.height ?? window.innerHeight);
+      const previousMode = page.dataset.keyboard;
 
       if (fieldFocused) {
         page.style.setProperty("--login-visible-height", `${availableHeight}px`);
@@ -46,6 +49,14 @@ export function LoginForm() {
         page.style.removeProperty("--login-viewport-top");
         delete page.dataset.keyboard;
         page.removeAttribute("data-keyboard-tiny");
+      }
+
+      if (previousMode !== page.dataset.keyboard && content && !document.hidden && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && typeof content.animate === "function") {
+        layoutAnimation?.cancel();
+        layoutAnimation = content.animate([{ opacity: 0.72 }, { opacity: 1 }], {
+          duration: 180,
+          easing: "ease-out",
+        });
       }
     };
     const onFocusIn = () => {
@@ -65,6 +76,7 @@ export function LoginForm() {
     updateViewport();
     return () => {
       cancelAnimationFrame(focusFrame);
+      layoutAnimation?.cancel();
       viewport?.removeEventListener("resize", updateViewport);
       viewport?.removeEventListener("scroll", updateViewport);
       window.removeEventListener("resize", updateViewport);
