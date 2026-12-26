@@ -1,7 +1,7 @@
 import Image from "next/image";
 import localFont from "next/font/local";
 import { TrackiIcon, type TrackiIconName } from "@/components/ui/TrackiIcon";
-import { WorkoutChoice, TodayDate } from "./today-interactions";
+import { LogoutButton, WorkoutChoice, TodayDate } from "./today-interactions";
 import styles from "./today.module.css";
 
 const clash = localFont({
@@ -42,6 +42,7 @@ export function TodayView({ profile, profileError = false }: { profile: Profile;
             <Image src="/brand/wordmark-dark.png" alt="" width={711} height={165} className={styles.logoDark} priority />
           </div>
           <div className={styles.headerActions}>
+            <LogoutButton />
             <button className={styles.iconButton} type="button" disabled aria-label="Notifications, coming soon"><TrackiIcon name="bell" /></button>
             <div className={styles.avatar} aria-label={name ? `Profile: ${name}` : "Profile"} title={name || "Profile"}>
               {avatar ? <Image src={avatar} alt="" fill unoptimized sizes="44px" /> : name ? name.slice(0, 1).toUpperCase() : <TrackiIcon name="profile" />}
